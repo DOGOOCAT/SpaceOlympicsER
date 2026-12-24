@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חדר המיון הירחי</title>
+<meta name="claude:search" content="A Hebrew diagnosis game set in an emergency room on the Moon. Players read an astronaut's distress call, collect three clues, choose one of three diagnoses, then move a scanner to find the problem and learn how the device helps. Illustrated lunar scene in petrol, bone and red. Medical mystery, quiz game, doctor game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#0d3b46;--deep:#082a33;--bone:#f1e9da;--ink:#12272d;--red:#e8432a;--mid:#1c5663}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--bone);font:17px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800}h2{font-size:clamp(25px,3vw,34px);line-height:1.15;font-weight:800}
+button{font:inherit;cursor:pointer;border:0;min-height:48px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#stage svg{width:100%;height:100%;display:block;direction:ltr}
+.spot{cursor:pointer}.spot .ring{animation:pulse 1.4s infinite;transform-box:fill-box;transform-origin:center}
+.spot.done{pointer-events:none;opacity:.9}.spot.done .ring{animation:none;fill:#fff;stroke:#fff}.spot.done text{fill:var(--ink)}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#hero{animation:breathe 3s ease-in-out infinite}@keyframes breathe{50%{transform:translateY(4px)}}
+#scan{touch-action:none;cursor:none}
+#panel{background:var(--bone);color:var(--ink);display:flex;flex-direction:column;gap:18px;padding:clamp(20px,4vw,52px);justify-content:center}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+#snd{background:none;color:var(--ink);text-decoration:underline;padding:0 6px}
+#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#bar i{height:8px;border-radius:4px;background:#d3c8b4}#bar i.on{background:var(--red)}
+#view{display:grid;gap:16px}
+.go{background:var(--red);color:#fff;font-weight:800;font-size:20px;border-radius:14px;padding:14px 26px;box-shadow:0 5px 0 #9c2715;justify-self:start}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c2715}
+.call{background:var(--sky);color:#fff;border-radius:20px 20px 4px 20px;padding:20px 22px;font-size:20px;line-height:1.5;min-height:170px}
+.row{display:block;width:100%;text-align:start;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px;font-size:18px;font-weight:500}
+button.row:hover{background:#ffe1d8}.row b{display:block;font-weight:800}
+.row.open{background:var(--sky);color:#fff}
+.row.bad{background:#ddd3c1;color:#5b5548}.list{display:grid;gap:10px}
+.say{font-weight:500}.alt{background:none;color:var(--ink);text-decoration:underline;font-weight:700;justify-self:start;padding:0}
+#sig{height:22px;border-radius:11px;background:#d3c8b4;overflow:hidden}#sig i{display:block;height:100%;width:0;background:var(--red)}
+.big{font-size:60px;font-weight:800;line-height:1}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}#stage{position:relative;height:46vh;height:46dvh}#panel{justify-content:start;padding:20px 16px 36px;gap:14px}.call{min-height:130px;font-size:18px}}
+</style>
+<main>
+<div id="stage">
+<svg id="room" viewBox="0 0 600 640" preserveAspectRatio="xMidYMax slice" aria-label="אסטרונאוט יושב על מיטת בדיקה בחדר מיון על הירח">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#082a33"/><stop offset="1" stop-color="#1f6472"/></linearGradient>
+<linearGradient id="e" x2="1" y2="1"><stop stop-color="#7fd0e0"/><stop offset="1" stop-color="#1f6fa0"/></linearGradient>
+<clipPath id="ec"><circle cx="452" cy="130" r="62"/></clipPath></defs>
+<path fill="url(#s)" d="M-600-400h1800v1100h-1800z"/>
+<g id="stars" fill="#fff"></g>
+<circle cx="452" cy="130" r="62" fill="url(#e)"/>
+<g clip-path="url(#ec)"><path d="M405 92c30-22 52-6 44 12s-26 10-24 30-34 6-36-14zM462 150c22-10 44 0 38 20s-30 34-40 16z" fill="#8fbf7a"/><path d="M398 122c30 8 60-6 112 2v7c-50-6-80 8-112 0z" fill="#fff" opacity=".75"/><path d="M452 60a70 70 0 0 1 0 140 90 90 0 0 0 0-140" transform="translate(30 0)" fill="#082a33" opacity=".45"/></g>
+<path d="M-600 420C-300 360-100 400 60 372s200 20 330-8 300 30 810 0v400H-600z" fill="#8f9a94"/>
+<path d="M-600 480C-200 430 60 470 220 440s260 30 980 0v300H-600z" fill="#c9c3b3"/>
+<path d="M-600 556C-100 520 200 548 400 532s400 10 800 0v300H-600z" fill="#e9e0ce"/>
+<g fill="#a9a391"><ellipse cx="70" cy="472" rx="44" ry="9"/><ellipse cx="548" cy="478" rx="56" ry="10"/><ellipse cx="480" cy="606" rx="50" ry="9" fill="#cfc5b0"/><ellipse cx="90" cy="600" rx="36" ry="7" fill="#cfc5b0"/></g>
+<!-- ambulance rover -->
+<g transform="translate(20 356)"><ellipse cx="78" cy="92" rx="92" ry="8" fill="#6f7872"/><path d="M8 26q0-14 14-14h78l38 32v36H8z" fill="#fff"/><path d="M8 60h130v20H8z" fill="#d5dcd9"/><path d="M98 20l28 24H98z" fill="#1f6472"/><path d="M44 22h12v11h11v12H56v11H44V45H33V33h11z" fill="#e8432a"/><path d="M52 4h20v8H52z" fill="#e8432a"/><g fill="#12272d"><circle cx="36" cy="82" r="15"/><circle cx="112" cy="82" r="15"/></g><g fill="#c9c3b3"><circle cx="36" cy="82" r="6"/><circle cx="112" cy="82" r="6"/></g></g>
+<!-- bed -->
+<ellipse cx="300" cy="606" rx="190" ry="14" fill="#b8ae99"/><path d="M130 520h340v26q0 8-8 8H138q-8 0-8-8z" fill="#e8432a"/><path d="M130 540h340v6q0 8-8 8H138q-8 0-8-8z" fill="#a92f1b"/><path d="M160 554h18v50h-18zM422 554h18v50h-18z" fill="#4d6167"/>
+<!-- tray -->
+<g><path d="M470 498h100v9H470z" fill="#4d6167"/><path d="M515 507h9v96h-9z" fill="#4d6167"/><path d="M506 446h26v46q0 6-6 6h-14q-6 0-6-6z" fill="#fff" opacity=".9"/><path d="M509 466h20v26q0 3-3 3h-14q-3 0-3-3z" fill="#e9b949"/><path d="M503 440h32v8h-32z" fill="#e8432a"/></g>
+<g id="hero">
+<path d="M212 300h176q16 0 16 18v130H196V318q0-18 16-18z" fill="#9aa8a8"/>
+<path d="M222 420h70v150q0 14-14 14h-46q-14 0-14-14zM308 420h70l4 150q0 14-14 14h-46q-14 0-14-14z" fill="#f7f4ec"/><path d="M274 440h18v130q0 14-14 14h-12zM360 440h18l4 130q0 14-14 14h-12z" fill="#cbd2cf"/>
+<path d="M216 556h78v22q0 16-16 16h-58q-10 0-10-12zM306 556h78l6 26q0 12-10 12h-58q-16 0-16-16z" fill="#4d6167"/>
+<path d="M214 312q0-26 28-26h116q28 0 28 26v120q0 16-16 16H230q-16 0-16-16z" fill="#fffdf6"/><path d="M350 286q36 0 36 26v120q0 16-16 16h-32q20-80 12-162z" fill="#cbd2cf"/>
+<path d="M214 408h172v14H214z" fill="#e8432a"/><path d="M256 330h88v54h-88z" fill="#4d6167"/><path d="M264 338h44v24h-44z" fill="#a8e0d8"/><path d="M267 351h8l5-9 6 16 5-7h14" fill="none" stroke="#0d3b46" stroke-width="2.5"/><circle cx="322" cy="346" r="6" fill="#e8432a"/><circle cx="336" cy="346" r="6" fill="#e9b949"/><path d="M264 370h72v6h-72z" fill="#cbd2cf"/>
+<path d="M222 300q-46 20-52 92 0 34 36 46" fill="none" stroke="#fffdf6" stroke-width="40" stroke-linecap="round"/><path d="M378 300q50 24 48 88-4 36-46 46" fill="none" stroke="#dfe4e0" stroke-width="40" stroke-linecap="round"/><circle cx="212" cy="438" r="22" fill="#e8432a"/><circle cx="374" cy="436" r="22" fill="#c93822"/>
+<circle cx="300" cy="212" r="92" fill="#fffdf6"/><path d="M350 135a92 92 0 0 1-30 167 110 110 0 0 0 30-167" fill="#cbd2cf"/>
+<rect x="230" y="152" width="140" height="116" rx="54" fill="#0d3b46"/><rect x="238" y="160" width="124" height="100" rx="47" fill="#d99a6c"/>
+<path d="M240 200q4-40 60-40t60 40q-22-22-60-20t-60 20" fill="#4b2a1c"/>
+<g fill="#2a1710"><circle cx="277" cy="212" r="6.5"/><circle cx="323" cy="212" r="6.5"/></g>
+<g id="sad" fill="none" stroke="#2a1710" stroke-width="5" stroke-linecap="round"><path d="M264 198l18-6M336 198l-18-6M282 244q18-16 36 0"/><path d="M349 194q-9 13 0 17 9-4 0-17" fill="#bfeaf2" stroke="none"/></g>
+<g id="joy" fill="none" stroke="#2a1710" stroke-width="5" stroke-linecap="round" hidden><path d="M266 196q10-8 20-2M314 194q10-6 20 2M276 232q24 26 48 0"/></g>
+<path d="M248 186q8-20 32-24" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+<path d="M230 256q-12 30 6 42" fill="none" stroke="#7fd0e0" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g id="spots"></g>
+</svg>
+<svg id="scan" viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" hidden tabindex="0" role="application" aria-label="סורק. הזיזו עם העכבר, האצבע או החצים">
+<defs><clipPath id="lens"><circle id="lc" cx="300" cy="150" r="72"/></clipPath></defs>
+<path fill="#0d3b46" d="M-600-400h1800v1500h-1800z"/>
+<path d="M90 90q0-60 70-60h280q70 0 70 60v640H90z" fill="#fffdf6"/><path d="M440 30q70 0 70 60v640h-70q40-350 0-700" fill="#cbd2cf"/><path d="M90 520h420v34H90z" fill="#e8432a"/><path d="M296 30h8v490h-8z" fill="#cbd2cf"/>
+<g clip-path="url(#lens)"><path fill="#06181d" d="M-600-400h1800v1500h-1800z"/>
+<g fill="none" stroke="#2b7180" stroke-width="3" id="waves"></g>
+<g fill="#7fa9ad"><path d="M278 60h44v44h-44zM278 116h44v44h-44zM278 172h44v44h-44zM278 228h44v44h-44zM278 284h44v44h-44zM278 340h44v44h-44zM278 396h44v44h-44zM278 452h44v44h-44z"/></g>
+<g fill="#3f8d99" stroke="#a8e0d8" stroke-width="5"><path d="M214 210c-62-14-90 54-78 112s62 76 86 40c14-24-18-40-14-68s36-72 6-84z"/><path d="M386 210c62-14 90 54 78 112s-62 76-86 40c-14-24 18-40 14-68s-36-72-6-84z"/></g>
+<g id="stone"><path d="M-13-4L-4-14 9-11 14 2 6 13-9 11z" fill="#fff"/><path d="M-5-6l8-2 4 7" stroke="#8fb4b6" stroke-width="3" fill="none"/></g></g>
+<g id="probe" fill="none"><circle r="72" stroke="#12272d" stroke-width="14"/><circle r="72" stroke="#e8432a" stroke-width="7"/><path d="M52 52l54 54" stroke="#12272d" stroke-width="26" stroke-linecap="round"/><path d="M58 58l46 46" stroke="#e8432a" stroke-width="13" stroke-linecap="round"/></g>
+</svg>
+</div>
+<section id="panel">
+<div id="top"><span id="score"></span><button id="snd">צליל: פועל</button></div>
+<div id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="view" aria-live="polite"><h1>חדר המיון הירחי</h1></div>
+</section>
+</main>
+<script>
+/* ===== תוכן המקרה: משנים רק כאן ===== */
+const CASE={
+ device:'מכשיר אולטרסאונד נייד',
+ call:'מוקד, כאן אסטרונאוט 2! יש לי כאב חזק בצד הגב. הוא בא והולך בגלים, ואני לא מצליח למצוא תנוחה נוחה. אני צריך רופאים!',
+ clues:[
+  {at:[232,284],name:'בדקו את צינור השתייה',text:'האסטרונאוט שתה מעט מאוד מים בימים האחרונים.'},
+  {at:[344,502],name:'בדקו את העצמות',text:'בכבידה נמוכה העצמות מאבדות סידן, והסידן מגיע לשתן.'},
+  {at:[519,424],name:'בדקו את דגימת השתן',text:'בבדיקה נמצאו עקבות של דם בשתן.'}],
+ options:[
+  {name:'שבר בצלע',why:'העצמות באמת נחלשות בחלל, אבל כאב משבר מתחזק בדרך כלל בתנועה ובנשימה, ולא בא בגלים.'},
+  {name:'אבן בכליה',ok:true},
+  {name:'מתיחת שריר בגב',why:'זה מסביר כאב בגב, אבל לא דם בשתן.'}],
+ scan:'הזיזו את הסורק על הגב, מצאו את האבן והישארו עליה עד שהמד מתמלא.',
+ found:'מצאתם את האבן!',
+ answer:'לאסטרונאוט יש אבן בכליה: גוש קטן וקשה שנוצר ממינרלים בשתן. מעט שתייה והרבה סידן בשתן מעלים את הסיכון.',
+ help:'האולטרסאונד שולח גלי קול לגוף ומציג תמונה, בלי ניתוח ובלי קרינה. כך הצוות מאתר את האבן, עוקב אחריה ומתאים את הטיפול: שתייה, משככי כאבים והמשך מעקב.',
+ hard:'אין בית חולים קרוב, הציוד והתרופות מוגבלים, ופינוי לכדור הארץ לוקח ימים.'
+};
+{
+const $=i=>document.getElementById(i),V=$('view');
+const fresh=()=>({step:0,seen:[],bad:[],score:100,stone:Math.floor(Math.random()*4)});
+let S=fresh(),mute=false,ac,typing,raf,hold=0,pos=[300,150],goal,best=0;
+try{best=+localStorage.getItem('er-best')||0}catch(e){}
+const beep=(...fs)=>{if(mute)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.21)})}catch(e){}};
+const go=n=>{S.step=n;draw();if(innerWidth<=760)scrollTo(0,0)};
+const clue=i=>{if(S.step!==2||S.seen.includes(i))return;if(S.seen.length)S.score-=10;S.seen.push(i);beep(520,700);draw()};
+const pick=i=>{if(S.bad.includes(i))return;if(CASE.options[i].ok){beep(523,659,784);go(4)}else{S.bad.push(i);S.score-=25;beep(220,160);draw()}};
+const act={start(){beep(880,660,880);go(1)},exam(){go(2)},diag(){go(3)},back(){go(2)},again(){S=fresh();go(0)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-c],[data-o]');if(!b)return;const d=b.dataset;d.a?act[d.a]():d.c?clue(+d.c):pick(+d.o)});
+$('spots').addEventListener('keydown',e=>{const b=e.target.closest('[data-c]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();clue(+b.dataset.c)}});
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent='צליל: '+(mute?'כבוי':'פועל')};
+const views=[
+()=>`<h1>חדר המיון הירחי</h1><p class="say">אסטרונאוט על הירח מרגיש רע, ואתם הרופאים התורנים. גלו מה קרה לו ועזרו לו בעזרת ${CASE.device}.</p><button class="go" data-a="start">מתחילים משמרת</button>${best?`<p>השיא במחשב הזה: ${best}</p>`:''}`,
+()=>`<h2>קריאת מצוקה!</h2><p class="call" id="msg"></p><button class="go" data-a="exam">לבדיקת האסטרונאוט</button>`,
+()=>`<h2>אוספים רמזים</h2><p class="say">לחצו על העיגולים האדומים בציור או על הכפתורים. הרמז הראשון חינם, וכל רמז נוסף עולה 10 נקודות.</p><div class="list">${CASE.clues.map((c,i)=>S.seen.includes(i)?`<div class="row open"><b>רמז ${i+1}</b>${c.text}</div>`:`<button class="row" data-c="${i}"><b>${i+1}. ${c.name}</b></button>`).join('')}</div>${S.seen.length?'<button class="go" data-a="diag">יש לנו אבחנה</button>':''}`,
+()=>`<h2>מה הבעיה הרפואית?</h2><p class="say">רק תשובה אחת מתאימה לכל הסימנים. טעות עולה 25 נקודות.</p><div class="list">${CASE.options.map((o,i)=>S.bad.includes(i)?`<div class="row bad"><b>לא ${o.name}</b>${o.why}</div>`:`<button class="row" data-o="${i}"><b>${o.name}</b></button>`).join('')}</div>${S.seen.length<3?'<button class="alt" data-a="back">חזרה לרמזים</button>':''}`,
+()=>`<h2>אבחנה נכונה! עכשיו סורקים</h2><p class="say">${CASE.scan}</p><p><b>עוצמת האות</b></p><div id="sig"><i></i></div>`,
+()=>`<h2>${CASE.found}</h2><div><span class="big">${S.score}</span> נקודות${S.score>=best?' · שיא!':''}</div><div class="list"><div class="row"><b>מה הבעיה?</b>${CASE.answer}</div><div class="row"><b>איך המכשיר עוזר?</b>${CASE.help}</div><div class="row"><b>מה קשה בירח?</b>${CASE.hard}</div><div class="row"><b>שלושת הרמזים</b>${CASE.clues.map(c=>c.text).join(' ')}</div></div><button class="go" data-a="again">לשחקנים הבאים</button>`];
+function draw(){
+ clearInterval(typing);cancelAnimationFrame(raf);
+ V.innerHTML=views[S.step]();
+ $('score').textContent=S.step?'ניקוד: '+S.score:'';
+ [...$('bar').children].forEach((b,i)=>b.classList.toggle('on',S.step>i));
+ const sc=S.step===4;$('scan').toggleAttribute('hidden',!sc);$('room').toggleAttribute('hidden',sc);
+ $('sad').toggleAttribute('hidden',S.step===5);$('joy').toggleAttribute('hidden',S.step!==5);
+ $('spots').innerHTML=S.step===2?CASE.clues.map((c,i)=>`<g class="spot${S.seen.includes(i)?' done':''}" data-c="${i}" tabindex="0" role="button" aria-label="${c.name}"><circle cx="${c.at[0]}" cy="${c.at[1]}" r="34" fill="transparent"/><circle class="ring" cx="${c.at[0]}" cy="${c.at[1]}" r="23" fill="#e8432a" stroke="#fff" stroke-width="5"/><text x="${c.at[0]}" y="${c.at[1]+8}" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" font-family="Rubik,Arial">${i+1}</text></g>`).join(''):'';
+ if(S.step===1){let n=0;const m=$('msg');if(matchMedia('(prefers-reduced-motion:reduce)').matches)m.textContent=CASE.call;else typing=setInterval(()=>{m.textContent=CASE.call.slice(0,n+=1);if(n%6===0)beep(420);if(n>=CASE.call.length)clearInterval(typing)},32)}
+ if(sc)startScan();
+}
+function place(){pos=[Math.max(110,Math.min(490,pos[0])),Math.max(70,Math.min(500,pos[1]))];$('lc').setAttribute('cx',pos[0]);$('lc').setAttribute('cy',pos[1]);$('probe').setAttribute('transform',`translate(${pos})`)}
+function startScan(){
+ goal=[[172,250],[178,345],[428,250],[422,345]][S.stone];pos=[300,130];hold=0;$('stone').setAttribute('transform',`translate(${goal})`);place();
+ $('scan').focus({preventScroll:true});let last=performance.now(),tick=0;
+ const f=t=>{const dt=Math.min(60,t-last);last=t;const d=Math.hypot(pos[0]-goal[0],pos[1]-goal[1]);
+  hold=d<34?hold+dt:Math.max(0,hold-dt*2);
+  const near=Math.max(0,1-d/330)*45;$('sig').firstChild.style.width=Math.min(100,near+hold/1500*58)+'%';
+  if((tick+=dt)>Math.max(130,d*3)){tick=0;beep(d<34?900:500)}
+  if(hold>1500){beep(523,659,784,1047);if(S.score>best){best=S.score;try{localStorage.setItem('er-best',best)}catch(e){}}go(5);return}
+  raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const mv=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('scan').getScreenCTM().inverse());pos=[p.x,p.y];place()};
+$('scan').addEventListener('pointermove',mv);$('scan').addEventListener('pointerdown',mv);
+addEventListener('keydown',e=>{const k={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key];if(S.step===4&&k){e.preventDefault();pos=[pos[0]+k[0],pos[1]+k[1]];place()}});
+$('stars').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${(i*197)%1000-200}" cy="${(i*83)%350-10}" r="${1+i%3*.7}" opacity="${.4+i%4*.18}"/>`).join('');
+$('waves').innerHTML=Array.from({length:14},(_,i)=>`<circle cx="300" cy="-60" r="${100+i*48}"/>`).join('');
+const boot=d=>{if(d&&d.S)S=d.S;draw()},h=window.claude?.hot;
+h?.snapshot?.(()=>({S}));h?.ready?h.ready(boot):boot(h?.data);
+}
+</script></body></html>
